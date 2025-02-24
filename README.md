@@ -20,16 +20,25 @@ The objective of this project is to develop an automated system that processes a
 ## Repository Structure
 ```
 Bundesliga_AI_hackathon/
-├── notebooks/        # Interactive notebooks for experiments and visualizations
-├── src/              # Core modules:
-│   ├── data_loader.py   # Functions to load and preprocess the dataset
-│   ├── model.py         # Model architecture definitions
-│   ├── trainer.py       # Training routines and optimization
-│   ├── evaluator.py     # Evaluation metrics and validation functions
-│   └── utils.py         # Utility functions and helper scripts
-├── requirements.txt  # List of required Python libraries
-├── docs/             # Documentation including setup instructions and PRFAQ
-└── scripts/          # Optional deployment or automation scripts
+│
+├── notebooks/                # SageMaker Notebook(s)
+│   └── main.ipynb            # Main notebook with narrative, experiments, and visualization
+│
+├── src/                      # Core modules:
+│   ├── __init__.py
+│   ├── data_loader.py        # Functions for loading & preprocessing images
+│   ├── model.py              # Model architecture
+│   ├── trainer.py            # Training loops, loss functions, optimizers, callbacks
+│   ├── evaluator.py          # Functions for evaluating model performance
+│   └── utils.py              # Utility functions
+│
+├── requirements.txt          # List of required libraries
+│
+├── docs/                     # Documentation (setup instructions, PRFAQ, team notes)
+│   └── README.md
+│
+└── scripts/                  # Helper scripts for deployment
+    └── deploy.py
 ```
 ## Setup and Installation
 
