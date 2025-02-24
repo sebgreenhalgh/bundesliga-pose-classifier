@@ -156,7 +156,7 @@ Our project is a collaborative effort by a team of five BAI students from Boccon
 | **Sebastian Greenhalgh** | To be determined. |
 | **Ramiro Pascual**   | To be determined. |
 | **Lev**   | To be determined. |
-| **Dan**| To be determined. |
+| **Dan Anghel**| To be determined. |
 
 ## Contributing
 
