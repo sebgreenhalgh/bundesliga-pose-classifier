@@ -18,7 +18,7 @@ Challenge 1 of the Bundesliga AI Hackathon, about player pose classification.
 The objective of this project is to develop an automated system that processes and classifies media day photographs of soccer players. The system will identify various poses and gestures and label each image accordingly.
 
 ## Repository Structure
-
+```
 Bundesliga_AI_hackathon/
 ├── notebooks/        # Interactive notebooks for experiments and visualizations
 ├── src/              # Core modules:
@@ -30,7 +30,7 @@ Bundesliga_AI_hackathon/
 ├── requirements.txt  # List of required Python libraries
 ├── docs/             # Documentation including setup instructions and PRFAQ
 └── scripts/          # Optional deployment or automation scripts
-
+```
 ## Setup and Installation
 
 Follow these steps to set up the project on your laptop or PC:
