@@ -1,0 +1,4 @@
+# List required libraries here, for example:
+tensorflow
+numpy
+matplotlib
