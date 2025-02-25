@@ -15,7 +15,7 @@ Challenge 1 of the Bundesliga AI Hackathon, about player pose classification.
 
 ## Project Overview
 
-The objective of this project is to develop an automated system that processes and classifies media day photographs of soccer players. The system will identify various poses and gestures and label each image accordingly.
+The objective of this project is to develop an automated system that processes and classifies photographs of football players. The system will identify various poses and gestures and label each image accordingly.
 
 ## Repository Structure
 ```
