@@ -150,13 +150,13 @@ For any issues or further instructions, please refer to the **Troubleshooting** 
 
 Our project is a collaborative effort by a team of five BAI students from Bocconi University. Below is a summary of our team members and their key responsibilities:
 
-| **Team Member** | **Responsibilities** |
+| **Team Member** | **Role** |
 |-----------------|----------------------|
-| **Hugo Arsénio** | To be determined. |
-| **Sebastian Greenhalgh** | To be determined. |
-| **Ramiro Pascual**   | To be determined. |
-| **Lev Svetlichnyi**   | To be determined. |
-| **Dan Anghel**| To be determined. |
+| **Hugo Arsénio** | Lead for Model Training. |
+| **Sebastian Greenhalgh** | Support for Model Training and Data Preparation. |
+| **Ramiro Pascual**   | Lead for Model Architecture. |
+| **Lev Svetlichnyi**   | Support for Model Architecture. |
+| **Dan Anghel**| Lead for Data Preparation. |
 
 ## Contributing
 
