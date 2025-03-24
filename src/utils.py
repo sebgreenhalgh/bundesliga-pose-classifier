@@ -10,6 +10,7 @@ from collections import defaultdict
 from config import DATASET_PATH
 import shutil
 from tqdm import tqdm
+from src.model import Model
 
 def canBeInt(x):
     try: 
@@ -544,36 +545,37 @@ def pullFromTensor(input: tf.Tensor, count: int) -> tuple[tf.Tensor, tf.Tensor]:
     return (input[:count], input[count:])
 
 
-def organize_original_images(input_dir=DATASET_PATH, output_dir="organized_originals"):
+def organize_images(model: Model, input_dir=DATASET_PATH, output_dir="classified_by_model"):
     """
-    Copies original (unprocessed) images into a new folder organized by class.
+    Organizes original images into folders based on model predictions.
 
     Args:
-        input_dir (str): Path to the original dataset directory.
-        output_dir (str): Path to save organized images.
+        model (Model): Trained model instance with a valid class_list.
+        input_dir (str): Path to original unprocessed dataset.
+        output_dir (str): Path to save predicted folders.
     """
+    if not model.class_list:
+        raise ValueError("Model does not have class_list set. Please set model.class_list before calling this function.")
+
     os.makedirs(output_dir, exist_ok=True)
-    class_names = sorted(os.listdir(input_dir))
+    class_folders = sorted(os.listdir(input_dir))
 
-    print(f"Organizing images from '{input_dir}' into '{output_dir}'...")
+    print(f"🔍 Classifying and organizing images from '{input_dir}' into '{output_dir}'...")
 
-    for class_name in tqdm(class_names, desc="Organizing Classes"):
-        class_input_dir = os.path.join(input_dir, class_name)
-        class_output_dir = os.path.join(output_dir, class_name)
-
-        if not os.path.isdir(class_input_dir):
+    for folder in tqdm(class_folders, desc="Predicting Classes"):
+        class_path = os.path.join(input_dir, folder)
+        if not os.path.isdir(class_path):
             continue
 
-        os.makedirs(class_output_dir, exist_ok=True)
-
-        for filename in os.listdir(class_input_dir):
+        for filename in os.listdir(class_path):
             if filename.lower().endswith((".jpg", ".jpeg", ".png")):
-                src_path = os.path.join(class_input_dir, filename)
-                dst_path = os.path.join(class_output_dir, filename)
+                src_path = os.path.join(class_path, filename)
                 try:
-                    shutil.copy2(src_path, dst_path)
+                    predicted_class = model.classify(src_path)
+                    predicted_dir = os.path.join(output_dir, predicted_class)
+                    os.makedirs(predicted_dir, exist_ok=True)
+                    shutil.copy2(src_path, os.path.join(predicted_dir, filename))
                 except Exception as e:
-                    print(f"Error copying {src_path} -> {dst_path}: {e}")
+                    print(f" Error classifying {src_path}: {e}")
 
-    print(f"\n Done organizing originals into: {output_dir}")
-
+    print(f"\n Images organized by predicted class in: {output_dir}")
