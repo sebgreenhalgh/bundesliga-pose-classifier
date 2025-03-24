@@ -93,32 +93,6 @@ def getInputShape(x: tf.Tensor) -> tuple[int]:
     """
     return tuple(x.shape[1:])
 
-def resize_image(image: np.ndarray, resize_size: tuple[int, int], output_path: str = None) -> None|np.ndarray:
-    """
-    Resizes the image at file_path to the specified resize_size and saves it to output_path.
-    If output_path is not provided, it will instead return the resized image as a numpy array.
-    
-    :param image (np.ndarray): Image to resize
-    :param resize_size: Tuple of the new size of the image
-    :param output_path: Path to save the resized image. If None, the function will return the
-    :return: None if output_path is provided, otherwise the resized image as a numpy array
-    """
-
-    # Resize the image
-    resized_image = cv2.resize(image, resize_size)
-
-    # Determine the output path. If not given, return the resized image
-    if output_path is None:
-        return resized_image
-
-    # Ensure the output directory exists
-    output_dir = os.path.dirname(output_path)
-    if not os.path.exists(output_dir):
-        os.makedirs(output_dir)
-
-    # Save the resized image
-    cv2.imwrite(output_path, resized_image)
-
 
 def resize_with_padding(image, target_size, is_mask=False):
     """
