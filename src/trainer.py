@@ -6,7 +6,7 @@ import os
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from src.model import Model
-from src.utils import check_directory, getClassesFromPath, getAllTensorDataFromPath, getInputShape
+from src.utils import check_directory, getClassesFromPath, getAllTensorDataFromPath, getInputShape, save_validation_data
 
 
 import tensorflow as tf
@@ -20,7 +20,7 @@ from tensorflow._api.v2.data import Dataset
 
 from keras import layers
 
-from config import DATASET_PATH, MODEL_SAVE_PATH
+from config import DATASET_PATH, MODEL_SAVE_PATH, PROCESSED_PATH
 
 from keras._tf_keras.keras.backend import clear_session
 import gc
@@ -162,18 +162,24 @@ class Trainer:
         self.train()
         self.save_model()
 
+        save_validation_data(self.validation_data)
+
         del self.x, self.y
         clear_session()
+        
+        
 
 def main():
     learning_rate = 0.001
     
     optimizer = Adam(learning_rate=learning_rate)
     
-    trainer = Trainer(DATASET_PATH, MODEL_SAVE_PATH, 
+    trainer = Trainer(PROCESSED_PATH, MODEL_SAVE_PATH, 
                       metrics=["accuracy", BinaryAccuracy(threshold=0.2, name="bAccuracy 0.2")],
                       optimizer=optimizer)
     trainer.run()
+    
+    return trainer
 
 if __name__ == "__main__":
     main()
