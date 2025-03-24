@@ -7,10 +7,11 @@ import cv2
 import numpy as np
 from keras.src.activations.activations import softmax
 from collections import defaultdict
-from config import DATASET_PATH
 import shutil
 from tqdm import tqdm
 from src.model import Model
+from datetime import datetime
+from config import DATASET_PATH, VAL_DIR
 
 def canBeInt(x):
     try: 
@@ -95,6 +96,32 @@ def getInputShape(x: tf.Tensor) -> tuple[int]:
         tuple[int]: proper input_shape
     """
     return tuple(x.shape[1:])
+
+def resize_image(image: np.ndarray, resize_size: tuple[int, int], output_path: str = None) -> None|np.ndarray:
+    """
+    Resizes the image at file_path to the specified resize_size and saves it to output_path.
+    If output_path is not provided, it will instead return the resized image as a numpy array.
+    
+    :param image (np.ndarray): Image to resize
+    :param resize_size: Tuple of the new size of the image
+    :param output_path: Path to save the resized image. If None, the function will return the
+    :return: None if output_path is provided, otherwise the resized image as a numpy array
+    """
+
+    # Resize the image
+    resized_image = cv2.resize(image, resize_size)
+
+    # Determine the output path. If not given, return the resized image
+    if output_path is None:
+        return resized_image
+
+    # Ensure the output directory exists
+    output_dir = os.path.dirname(output_path)
+    if not os.path.exists(output_dir):
+        os.makedirs(output_dir)
+
+    # Save the resized image
+    cv2.imwrite(output_path, resized_image)
 
 
 def resize_with_padding(image, target_size, is_mask=False):
@@ -383,7 +410,7 @@ def getAllTensorDataFromPath(path: str, cast_to_floats: bool = False, shuffle: b
     
     if shuffle: raise Exception("Couldn't get shuffle to work well. fit() has a shuffle parameter that works, as well as validation capabilities already")
     
-    print([tensor.shape for tensor in tensors])
+    
     x_tensor = tf.concat(tensors, axis=0) #Get x_data
     
     y_tensor = convertClassesToTensor(labels, getClassesFromPath(path)) #Get y_data
@@ -543,6 +570,33 @@ def pullFromTensor(input: tf.Tensor, count: int) -> tuple[tf.Tensor, tf.Tensor]:
         tuple[tf.Tensor, tf.Tensor]: output[0] is the pulled elements with shape (count, *input.shape[1:]), output[1] is the leftover elements.
     """
     return (input[:count], input[count:])
+
+def load_validation_data(filename_prefix: str):
+    val_data_x, val_data_y = None, None
+    try:
+        # loading data
+        val_data_x, val_data_y = np.load(f"{filename_prefix}_x.npy"), np.load(f"{filename_prefix}_y.npy")
+    except FileNotFoundError as e:
+        print("Incorrect filename given.", e, sep="\n")
+    return val_data_x, val_data_y
+
+
+def save_validation_data(validation_data: tuple[tf.Tensor, tf.Tensor], output_path:str=VAL_DIR, debug_mode=False):
+    val_data_x, val_data_y = validation_data
+
+    # numpy conversion if necessary
+    val_data_x = val_data_x.numpy() if hasattr(val_data_x, 'numpy') else val_data_x
+    val_data_y = val_data_y.numpy() if hasattr(val_data_y, 'numpy') else val_data_y
+
+    # output filenames
+    output_filename_prefix = output_path + "/validation_data_" + str(datetime.now().strftime("%Y-%m-%d-%H-%M"))
+    output_filename_x, output_filename_y = f"{output_filename_prefix}_x.npy", f"{output_filename_prefix}_y.npy"
+    
+    #saving
+    np.save(output_filename_x, val_data_x)
+    np.save(output_filename_y, val_data_y)
+    if debug_mode:
+        print(f"Validation data saved as {output_filename_x}, {output_filename_y}")
 
 
 def organize_images(model: Model, input_dir=DATASET_PATH, output_dir="classified_by_model"):
