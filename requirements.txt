@@ -19,3 +19,7 @@ tkinter 3.13.2
 multipledispatch 1.0.0
 typing 3.10.0.0
 collections 3.13.2
+__future__ 1.0.0
+warnings 3.13.2
+contextlib 3.13.2
+sys 3.13.2
