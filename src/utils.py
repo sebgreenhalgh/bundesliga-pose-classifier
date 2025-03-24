@@ -8,6 +8,8 @@ import numpy as np
 from keras.src.activations.activations import softmax
 from collections import defaultdict
 from config import DATASET_PATH
+import shutil
+from tqdm import tqdm
 
 def canBeInt(x):
     try: 
@@ -540,3 +542,38 @@ def pullFromTensor(input: tf.Tensor, count: int) -> tuple[tf.Tensor, tf.Tensor]:
         tuple[tf.Tensor, tf.Tensor]: output[0] is the pulled elements with shape (count, *input.shape[1:]), output[1] is the leftover elements.
     """
     return (input[:count], input[count:])
+
+
+def organize_original_images(input_dir=DATASET_PATH, output_dir="organized_originals"):
+    """
+    Copies original (unprocessed) images into a new folder organized by class.
+
+    Args:
+        input_dir (str): Path to the original dataset directory.
+        output_dir (str): Path to save organized images.
+    """
+    os.makedirs(output_dir, exist_ok=True)
+    class_names = sorted(os.listdir(input_dir))
+
+    print(f"Organizing images from '{input_dir}' into '{output_dir}'...")
+
+    for class_name in tqdm(class_names, desc="Organizing Classes"):
+        class_input_dir = os.path.join(input_dir, class_name)
+        class_output_dir = os.path.join(output_dir, class_name)
+
+        if not os.path.isdir(class_input_dir):
+            continue
+
+        os.makedirs(class_output_dir, exist_ok=True)
+
+        for filename in os.listdir(class_input_dir):
+            if filename.lower().endswith((".jpg", ".jpeg", ".png")):
+                src_path = os.path.join(class_input_dir, filename)
+                dst_path = os.path.join(class_output_dir, filename)
+                try:
+                    shutil.copy2(src_path, dst_path)
+                except Exception as e:
+                    print(f"Error copying {src_path} -> {dst_path}: {e}")
+
+    print(f"\n Done organizing originals into: {output_dir}")
+
