@@ -25,3 +25,6 @@ contextlib 3.13.2
 sys 3.13.2
 shutil 3.13.2
 datetime 5.5
+functools 0.5
+math 3.13.2
+logging 0.4.9.6
