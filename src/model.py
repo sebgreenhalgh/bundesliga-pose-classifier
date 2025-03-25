@@ -496,9 +496,11 @@ class Model(kerasModel):
             if not os.path.exists(img_path): raise Exception(f"Could not find an image in path given: {img_path}")
             
             input = cv2.imread(img_path)
+           
             
             if input is None: raise Exception(f"Failed to read image at the given path: {img_path}")
-        
+
+        input = tf.convert_to_tensor(input, dtype=tf.float32)
         
         ###Running preprocessing through input
         if do_preprocessing:
@@ -519,7 +521,7 @@ class Model(kerasModel):
         if type(input) == list: raise Exception("Lists not accepted as input in to classify(), please input a tensor or numpy ndarray")
         else: 
             if input.shape[0] != 1: input = tf.expand_dims(input, axis=0) #If input is a tensor or numpy array, make sure it has a batch size of 1
-            
+            print(input)
             try: output = self(input) #If input is a tensor or numpy array, just run it through the model
             except Exception as e: raise Exception(f"Error while doing self(input), make sure the tensor is of shape (1, ...). Exception: {e}") from e
         
