@@ -30,7 +30,7 @@ class Trainer:
       
     def __init__(self, dataset_dir :str, model_save_path :str, batch_size: int = 16, 
                  epochs: int = 50, learning_rate: float = 0.001, img_size: tuple[int, int] =  (224, 224), 
-                 validation_split: float = 0.2, optimizer: Optimizer = None,
+                 validation_split: float = 0.1, optimizer: Optimizer = None,
                  metrics: list[str|Metric] = None, channels: int = 3,
                  do_rgb: bool = True, do_black_and_white: bool = False, do_mask: bool = False, do_depth: bool = False):
         """Initializes the Trainer class with the given parameters.
@@ -42,7 +42,7 @@ class Trainer:
             epochs (int): Training epocs (repetitions over the dataset) passed to fit(). Defaults to 50.
             learning_rate (float): Learning_rate. Defaults to 0.001.
             img_size (tuple): Size of images input into the network. Defaults to (224, 224).
-            validation_split (float): Validation split passed to fit(), must be between 0 and 1. Defaults to 0.2. Lower numbers are recommended, since we don't have much data to train on.
+            validation_split (float): Validation split passed to fit(), must be between 0 and 1. Defaults to 0.1. Lower numbers are recommended, since we don't have much data to train on.
             optimizer (keras.optimizers.Optimizer): Optimizer to use for training. Keras model defaults to adam
             metrics (list[str|Metric]): List of metrics to use for training. Defaults to ["accuracy", "binary_accuracy"].
             channels (int): Number of channels in the input images. For example, 3 for RGB images, 4 for RGBD images. Defaults to 3 (RGB).
@@ -73,7 +73,8 @@ class Trainer:
         # Initialize unknown variables
         self.train_data = None
         self.val_data = None
-        self.class_list = getClassesFromPath(os.path.join(DATASET_PATH, dataset_dir))
+        print(dataset_dir)
+        self.class_list = getClassesFromPath(os.path.join(dataset_dir))
         self.model = None
         self.history = None
 
@@ -81,7 +82,9 @@ class Trainer:
     def load_tensor_data(self):
         self.x, self.y = getAllTensorDataFromPath(self.dataset_dir, cast_to_floats=True)
         self.input_shape = getInputShape(self.x)
+        print(f'x.shape: {self.x.shape}, y.shape: {self.y.shape}')
         
+        print('Training Input Shape: ', self.input_shape)
         #Shuffle the data
         shuffled_indeces = tf.random.shuffle(tf.range(self.x.shape[0]))
         self.x, self.y = tf.gather(self.x, shuffled_indeces), tf.gather(self.y, shuffled_indeces) #Apply the shuffling
@@ -99,7 +102,7 @@ class Trainer:
 
         pool2 = {'type': layers.MaxPooling2D, 'name': 'pool2', 'args': [(2, 2)], 'kwargs': {'padding': 'same'}}
 
-        conv3 = {'type': layers.Conv2D, 'name': 'conv3', 'args': [16, (3, 3)], 'kwargs': {'padding': 'same', 'groups': self.input_shape[-1]}}
+        conv3 = {'type': layers.Conv2D, 'name': 'conv3', 'args': [16, (5, 5)], 'kwargs': {'padding': 'same', 'groups': self.input_shape[-1]}}
 
         flatten = {'type': layers.Flatten, 'name': 'flatten', 'kwargs': {'data_format': "channels_last"}}
 
@@ -118,7 +121,11 @@ class Trainer:
                            class_list=self.class_list,
                            metrics=["accuracy", BinaryAccuracy(threshold=0.3)],
                            loss="categorical_crossentropy",
-                           optimizer=self.optimizer)
+                           optimizer=self.optimizer, 
+                           do_rgb=True,
+                           do_depth=True,
+                           do_mask=False,
+                           do_black_and_white=False)
         self.model.summary()
 
     def get_callbacks(self):
