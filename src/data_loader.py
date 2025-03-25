@@ -322,7 +322,7 @@ def save_processed_images(images, masks, depths, labels, filenames, output_dir=P
 
     print(f" Successfully saved {len(images)} processed images (with masks and depth maps) in '{output_dir}'")
 
-@cacher
+
 def processImage(image: str|np.ndarray, 
                  do_resize: bool = True, 
                  target_size: tuple[int, int]= (IMAGE_SIZE, IMAGE_SIZE), 
