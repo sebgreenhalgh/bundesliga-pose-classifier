@@ -3,14 +3,11 @@ import tensorflow as tf
 import os 
 from typing import Tuple
 from numpy import random
+from datetime import datetime
 import cv2
 import numpy as np
 from keras.src.activations.activations import softmax
 from collections import defaultdict
-import shutil
-from tqdm import tqdm
-from src.model import Model
-from datetime import datetime
 from config import DATASET_PATH, VAL_DIR
 
 def canBeInt(x):
@@ -276,7 +273,8 @@ def readyTensor(img_tensor: tf.Tensor, normalize=False) -> tf.Tensor:
     Returns:
         tf.Tensor: output tensor with shape (1, *img_tensor.shape)
     """
-    return tf.expand_dims(img_tensor, axis=0) if normalize is False else tf.expand_dims(normalizeImageTensor(img_tensor), axis=0)
+    x = tf.expand_dims(img_tensor, axis=0) if normalize is False else tf.expand_dims(normalizeImageTensor(img_tensor), axis=0)
+    return tf.cast(x, tf.float32)
 
 def getReadyImageTensor(img_path: str) -> tf.Tensor:
     """Returns a tensor of the image at img_path ready to be fed into the model. Use this for safe testing
@@ -336,7 +334,7 @@ def getDataFromFolder(folder_path: str, labels: list[str], is_processed_dataset:
     """
     #print("Currently on folder: ", folder_path) #Debugging
     if not is_processed_dataset:
-        img_paths = getImgPaths(folder_path)
+        img_paths = getImgPaths(os.path.join(DATASET_PATH, folder_path))
         print(img_paths)
         
         tensor_list = [None for i in range(len(img_paths))]
@@ -359,7 +357,7 @@ def getDataFromFolder(folder_path: str, labels: list[str], is_processed_dataset:
         return (tf.stack(tensor_list), tuple(label_list))
     
     if is_processed_dataset:
-        img_paths = getImgPaths(folder_path)
+        img_paths = getImgPaths(os.path.join(DATASET_PATH, folder_path))
         
         separated_img_paths = separateProcessedImagesList(img_paths)
         
@@ -399,7 +397,7 @@ def getAllTensorDataFromPath(path: str, cast_to_floats: bool = False, shuffle: b
     
     :return: A tuple (x_data, y_data) where x_data is a tensor of all the images, and y_data is a tensor of expected network outputs per image.
     """
-    data_list = [getDataFromFolder(f"{path}/{folder_name}", [folder_name], is_processed_dataset) for folder_name in os.listdir(path) if not checkHiddenFile(folder_name)]
+    data_list = [getDataFromFolder(f"{path}/{folder_name}", [folder_name], is_processed_dataset) for folder_name in os.listdir(os.path.join(DATASET_PATH, path)) if not checkHiddenFile(folder_name)]
     
     #Unpack the data_list
     tensors = [data[0] for data in data_list] #Get list of tensors
@@ -507,8 +505,8 @@ def getClassesFromPath(path: str) -> tuple[str]:
     :param path: Path to the folder containing the folders
     :return: Tuple of folder names
     """
-    l = [*os.listdir(path)]
-    l = [elem for elem in l if not checkHiddenFile(os.path.join(path, elem))]
+    l = [*os.listdir(os.path.join(DATASET_PATH, path))]
+    l = [elem for elem in l if not checkHiddenFile(os.path.join(DATASET_PATH, path, elem))]
     return tuple(l)
 
 def convertClassesToTensor(input: Tuple[list[str]], class_list: tuple[str]|list[str]) -> tf.Tensor:
@@ -582,7 +580,9 @@ def load_validation_data(filename_prefix: str):
 
 
 def save_validation_data(validation_data: tuple[tf.Tensor, tf.Tensor], output_path:str=VAL_DIR, debug_mode=False):
-    val_data_x, val_data_y = validation_data
+    print(validation_data[0].shape, validation_data[1].shape,
+          None)
+    val_data_x, val_data_y, discard = validation_data
 
     # numpy conversion if necessary
     val_data_x = val_data_x.numpy() if hasattr(val_data_x, 'numpy') else val_data_x
@@ -598,38 +598,16 @@ def save_validation_data(validation_data: tuple[tf.Tensor, tf.Tensor], output_pa
     if debug_mode:
         print(f"Validation data saved as {output_filename_x}, {output_filename_y}")
 
-
-def organize_images(model: Model, input_dir=DATASET_PATH, output_dir="classified_by_model"):
-    """
-    Organizes original images into folders based on model predictions.
-
-    Args:
-        model (Model): Trained model instance with a valid class_list.
-        input_dir (str): Path to original unprocessed dataset.
-        output_dir (str): Path to save predicted folders.
-    """
-    if not model.class_list:
-        raise ValueError("Model does not have class_list set. Please set model.class_list before calling this function.")
-
-    os.makedirs(output_dir, exist_ok=True)
-    class_folders = sorted(os.listdir(input_dir))
-
-    print(f"🔍 Classifying and organizing images from '{input_dir}' into '{output_dir}'...")
-
-    for folder in tqdm(class_folders, desc="Predicting Classes"):
-        class_path = os.path.join(input_dir, folder)
-        if not os.path.isdir(class_path):
-            continue
-
-        for filename in os.listdir(class_path):
-            if filename.lower().endswith((".jpg", ".jpeg", ".png")):
-                src_path = os.path.join(class_path, filename)
-                try:
-                    predicted_class = model.classify(src_path)
-                    predicted_dir = os.path.join(output_dir, predicted_class)
-                    os.makedirs(predicted_dir, exist_ok=True)
-                    shutil.copy2(src_path, os.path.join(predicted_dir, filename))
-                except Exception as e:
-                    print(f" Error classifying {src_path}: {e}")
-
-    print(f"\n Images organized by predicted class in: {output_dir}")
+def collectProcessedImagesIntoTensor(filename_prefix:str):
+    endings = ["_R.png", "_G.png", "_B.png", "_BW.png", "_M.png", "_D.png"]
+    images = []
+    for ending in endings:
+        path = os.path.join(DATASET_PATH, filename_prefix + ending)
+        if os.path.exists(path):
+            image = cv2.imread(path)
+            if image is None:
+                continue
+            else:
+                images.append(image)
+    return np.dstack(images)
+            
