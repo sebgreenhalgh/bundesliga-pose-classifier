@@ -5,7 +5,7 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
-
+from config import REPORTS_DIR
 import tensorflow as tf
 from itertools import cycle
 from sklearn.metrics import (
@@ -13,6 +13,8 @@ from sklearn.metrics import (
     confusion_matrix, classification_report, roc_curve, auc,
     precision_recall_fscore_support
 )
+from config import REPORTS_DIR, CLASS_NAMES
+
 
 
 def evaluate_model(model, test_data, class_names):
@@ -77,6 +79,7 @@ def compute_confusion_matrix(y_true, y_pred, class_names):
 
     # Normalize by row (actual class) to get relative errors
     cm_normalized = np.nan_to_num(cm.astype('float') / cm.sum(axis=1, keepdims=True))
+
 
     # Plot the confusion matrix
     plt.figure(figsize=(10, 8))
@@ -375,7 +378,8 @@ def compare_models(model_1, model_2, test_data, class_names):
 
 
 
-def generate_evaluation_report(metrics_dict, output_path):
+def generate_evaluation_report(metrics_dict, output_path=os.path.join(REPORTS_DIR, "evaluation_report")):
+
     """
     Saves the evaluation results (accuracy, confusion matrix, classification report, sample errors, etc.)
     into a structured .txt and .csv file for easy review.
