@@ -107,12 +107,12 @@ Both commands return JSON with pose names and probabilities in descending order.
 
 ## Original team and licensing
 
-| Bocconi team member | Recorded contribution |
-|---|---|
-| Hugo Arsénio | Led model training |
-| Sebastian Greenhalgh | Supported model training and data preparation |
-| Ramiro Pascual | Led model architecture |
-| Lev Svetlichnyi | Supported model architecture |
-| Dan Anghel | Led data preparation |
+| Bocconi team member |
+|---|
+| Hugo Arsénio |
+| Sebastian Greenhalgh |
+| Ramiro Pascual |
+| Lev Svetlichnyi | 
+| Dan Anghel |
 
 The original repository credits these five contributors and licenses the team software under MIT, with Hugo Arsénio’s copyright notice. The Depth Anything V2 implementation and its upstream components carry separate notices. Classifier checkpoints, competition submissions and media are excluded from this publication. [Original team repository](https://github.com/Hugo132645/Bundesliga_AI_hackathon) · [Team license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
