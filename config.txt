@@ -1,43 +1,17 @@
-BASE_DIR=.
+# Paths are relative to this file. Select another file with BUNDESLIGA_CONFIG.
+RAW_DIR=dataset/individual_categories
+PROCESSED_DIR=dataset/processed_v2
+RUNS_DIR=models/runs
+CLASS_MAP=config/class_indices.json
+DEPTH_ENCODER=vitl
+DEPTH_WEIGHTS=weights/depth_anything_v2_vitl.pth
 
-DATASET_PATH=${BASE_DIR}/dataset
-PROCESSED_PATH=${BASE_DIR}/data/processed
-FINAL_MODEL_DIR=${BASE_DIR}/models/final
-BEST_MODEL_PATH=${BASE_DIR}/models/best_model.h5
-SAVED_MODEL_PATH=${BASE_DIR}/models/saved_model
-TENSORBOARD_LOGS=${BASE_DIR}/logs
-REPORTS_DIR=${BASE_DIR}/reports
-MODEL_SAVE_PATH=./models/player_pose_classifier.h5
-STRATIFIED_TRAIN_PATH=${BASE_DIR}/data/stratified_split/train
-STRATIFIED_VAL_PATH=${BASE_DIR}/data/stratified_split/val
-
-
+# Height, width
 IMAGE_SIZE=224,224
+BACKBONE=mobilenetv2
+OPTIMIZER=adam
+LEARNING_RATE=0.001
+EPOCHS=15
 BATCH_SIZE=32
 VAL_SPLIT=0.2
-EPOCHS=15
-USE_MIXED_PRECISION=False 
-# Change mixed precision to true for Sage
-
-
-# These should match the folder names in your dataset exactly.
-CLASS_NAMES=full_body,half_body,head_shot,celebration,arms_behind,holding_ball,holding_ball_45_degree_right,holding_ball_45_degree_left,crossed_arms_frontal,crossed_arms_45_degree_right,crossed_arms_45_degree_left,crossed_arms_90_degree_right,crossed_arms_90_degree_left,hands_on_hips_45_degree_right,hands_on_hips_45_degree_left,hands_on_hips_90_degree_right,hands_on_hips_90_degree_left
-
-
-
-# If you want this to be dynamically loaded in hyperparameter_tuning.py (optional)
-LEARNING_RATE_OPTIONS=1e-4,1e-3,1e-2
-NUM_LAYERS_OPTIONS=2,3,4
-UNITS_PER_LAYER_OPTIONS=64,128,256
-DROPOUT_RATE_OPTIONS=0.2,0.3,0.5
-ACTIVATION_OPTIONS=relu,leaky_relu,gelu
-OPTIMIZER_OPTIONS=adam,rmsprop,sgd
-
-DEFAULT_LEARNING_RATE=0.001
-DEFAULT_LOSS_FUNCTION=categorical_crossentropy
-DEFAULT_METRICS=accuracy
-
-DEFAULT_OPTIMIZER=adam
-
-
-AUGMENTATION_PARAMS=rotation_range:20,width_shift_range:0.2,height_shift_range:0.2,zoom_range:0.2,horizontal_flip:True
+SEED=42

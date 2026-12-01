@@ -1,44 +1,66 @@
-import sys
-import os
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-import numpy as np
-from tensorflow.data import Dataset
-from tensorflow.keras.preprocessing.image import ImageDataGenerator
-from config import IMAGE_SIZE, BATCH_SIZE, CLASS_NAMES, DATASET_PATH, MODEL_SAVE_PATH, VAL_DIR
-from src.model import Model
-from src.utils import load_validation_data
-from tensorflow.keras import layers
-from sklearn.metrics import classification_report, confusion_matrix
-from keras._tf_keras.keras.metrics import BinaryAccuracy
-from src.evaluator import evaluate_model, compute_confusion_matrix, plot_confusion_matrix, compute_classification_report
-from src.trainer import main as train_main
+"""Evaluate a saved classifier on its complete validation split or a separate labeled tree."""
 
-def main():
+import argparse
+import json
+from pathlib import Path
 
-    trainer = train_main()
+from config import load_config
+from src.checkpoint import load_checkpoint
+from src.data_loader.dataset_builder import discover_samples, make_dataset, player_id
+from src.evaluator import evaluate_model, plot_confusion_matrix
+from src.utils import validation_samples, write_json
 
-    # get validation data
-    validation_data = trainer.validation_data[:2]
-    validation_data = Dataset.from_tensor_slices(validation_data)
-    validation_data = validation_data.shuffle(buffer_size=100)
-    validation_data = validation_data.batch(BATCH_SIZE)#.repeat()
 
-    # 📊 Evaluate
-    eval_results = evaluate_model(trainer.model, validation_data, CLASS_NAMES)
-    print("\n📊 Evaluation Results:\n", eval_results)
-
-    # 🔍 Per-class analysis
-    #y_true = trainer.validation_data[1]
-    #y_pred = trainer.model.classify(trainer.validation_data[0])
-    #y_pred = np.argmax(y_pred_probs, axis=1)
-
-    print("\n📊 Classification Report:")
-    classification_report(y_true, y_pred, target_names=CLASS_NAMES)
-
-    print("🧩 Confusion Matrix:")
-    plot_confusion_matrix(compute_confusion_matrix(y_true, y_pred), CLASS_NAMES)
+def main(argv=None):
+    cfg = load_config()
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--model", type=Path, required=True)
+    p.add_argument("--class-map", type=Path, help="Defaults to class_indices.json beside the checkpoint.")
+    p.add_argument("--dataset", type=Path, help="Defaults to PROCESSED_DIR for a saved split.")
+    group = p.add_mutually_exclusive_group()
+    group.add_argument("--split-file", type=Path, help="Defaults to split.json beside the checkpoint.")
+    group.add_argument("--external", action="store_true", help="Score all samples in an independently held-out labeled tree.")
+    p.add_argument("--batch-size", type=int, default=cfg.batch_size)
+    p.add_argument("--output", type=Path, help="New directory for metrics.json and a confusion matrix PNG.")
+    args = p.parse_args(argv)
+    if args.batch_size < 1:
+        p.error("--batch-size must be positive.")
+    if args.external and args.dataset is None:
+        p.error("--external requires an explicit --dataset path.")
+    if args.output and args.output.exists():
+        p.error(f"Output directory exists: {args.output}. Choose a new directory.")
+    split_file = args.split_file or args.model.with_name("split.json")
+    if not args.external and not split_file.is_file():
+        p.error(f"Validation manifest missing: {split_file}. Supply --split-file or use --external with a known holdout.")
+    model, names, size = load_checkpoint(args.model, args.class_map)
+    root = args.dataset or cfg.processed_dir
+    samples = discover_samples(root, names)
+    train_config = args.model.with_name("train_config.json")
+    recipe = json.loads(train_config.read_text(encoding="utf-8")).get("preprocessing") if train_config.is_file() else None
+    if recipe:
+        dataset_info = root / "preprocessing.json"
+        actual = json.loads(dataset_info.read_text(encoding="utf-8")) if dataset_info.is_file() else {}
+        if any(actual.get(k) != recipe[k] for k in ("format_version", "image_size", "encoder", "weights_sha256")):
+            p.error("Dataset preprocessing differs from the training run. Supply a tree made with its recorded recipe.")
+    if split_file.is_file():
+        manifest = json.loads(split_file.read_text(encoding="utf-8"))
+        if not args.external:
+            samples = validation_samples(samples, manifest)
+        else:
+            key = player_id if manifest["method"] == "player" else str
+            trained = {key(k) for k in manifest["train"]}
+            if any(key(s.key) in trained for s in samples):
+                p.error("External evaluation set overlaps the training partition.")
+    ds = make_dataset(samples, size, len(names), args.batch_size)
+    report = evaluate_model(model, ds, names)
+    report["partition"] = "external" if args.external else "validation"
+    if args.output:
+        args.output.mkdir(parents=True, exist_ok=False)
+        write_json(args.output / "metrics.json", report)
+        plot_confusion_matrix(report["confusion_matrix"], names, args.output / "confusion_matrix.png")
+    print(json.dumps({k: report[k] for k in ("partition", "samples", "accuracy", "f1_weighted")}))
+    return report
 
 
 if __name__ == "__main__":
     main()
- 

@@ -1,10 +1,8 @@
---index-url https://pypi.org/simple/
-pandas==2.2.3
-numpy
-seaborn==0.13.2
+# Windows x64 / Linux x86-64, CPython 3.12. Install torch_requirements.txt for raw images.
 tensorflow==2.19.0
-scikit-learn==1.6.1
-opencv-python==4.11.0.86
 keras==3.9.0
-tqdm==4.67.1
-multipledispatch==1.0.0
+numpy==1.26.4
+opencv-python==4.11.0.86
+scikit-learn==1.6.1
+matplotlib==3.10.1
+h5py==3.16.0

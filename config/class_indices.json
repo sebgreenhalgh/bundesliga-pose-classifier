@@ -1,0 +1,19 @@
+{
+  "celebration": 0,
+  "crossed_arms_45_degree_left": 1,
+  "crossed_arms_45_degree_right": 2,
+  "crossed_arms_90_degree_left": 3,
+  "crossed_arms_90_degree_right": 4,
+  "crossed_arms_frontal": 5,
+  "full_body": 6,
+  "half_body": 7,
+  "hands_on_hips_45_degree_left": 8,
+  "hands_on_hips_45_degree_right": 9,
+  "hands_on_hips_90_degree_left": 10,
+  "hands_on_hips_90_degree_right": 11,
+  "head_shot": 12,
+  "hero": 13,
+  "holding_ball": 14,
+  "holding_ball_45_degree_left": 15,
+  "holding_ball_45_degree_right": 16
+}

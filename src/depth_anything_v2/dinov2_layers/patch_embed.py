@@ -1,4 +1,4 @@
-# Team modification: annotate the tensor dimensions in the patch embedding comment.
+# Project modification: clarify the height and width order in the patch embedding comment.
 # Copyright (c) Meta Platforms, Inc. and affiliates.
 # All rights reserved.
 #

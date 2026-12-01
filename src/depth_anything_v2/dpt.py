@@ -1,4 +1,4 @@
-# Team modification: use the local utils package for depth fusion and transforms.
+# Project modifications: import the local utilities package and place input on the model's device.
 import cv2
 import torch
 import torch.nn as nn
@@ -216,7 +216,6 @@ class DepthAnythingV2(nn.Module):
         image = transform({'image': image})['image']
         image = torch.from_numpy(image).unsqueeze(0)
         
-        DEVICE = 'cuda' if torch.cuda.is_available() else 'mps' if torch.backends.mps.is_available() else 'cpu'
-        image = image.to(DEVICE)
+        image = image.to(next(self.parameters()).device)
         
         return image, (h, w)
